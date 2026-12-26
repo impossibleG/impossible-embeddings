@@ -74,7 +74,7 @@ The inventory below records declared package licenses. The corresponding copyrig
 | `foldhash` | 0.1.5 | `Zlib` | crates.io |
 | `foreign-types` | 0.3.2 | `MIT/Apache-2.0` | crates.io |
 | `foreign-types-shared` | 0.1.1 | `MIT/Apache-2.0` | crates.io |
-| `form_urlencoded` | 1.2.2 | `MIT OR Apache-2.0` | crates.io |
+| `form_urlencoded` | 1.2.3 | `MIT OR Apache-2.0` | crates.io |
 | `fs2` | 0.4.3 | `MIT/Apache-2.0` | crates.io |
 | `futures-channel` | 0.3.34 | `MIT OR Apache-2.0` | crates.io |
 | `futures-core` | 0.3.34 | `MIT OR Apache-2.0` | crates.io |
@@ -96,7 +96,7 @@ The inventory below records declared package licenses. The corresponding copyrig
 | `http-body-util` | 0.1.3 | `MIT` | crates.io |
 | `httparse` | 1.10.1 | `MIT OR Apache-2.0` | crates.io |
 | `httpdate` | 1.0.3 | `MIT OR Apache-2.0` | crates.io |
-| `hyper` | 1.7.0 | `MIT` | crates.io |
+| `hyper` | 1.11.1 | `MIT` | crates.io |
 | `hyper-rustls` | 0.27.9 | `Apache-2.0 OR ISC OR MIT` | crates.io |
 | `hyper-timeout` | 0.5.2 | `MIT OR Apache-2.0` | crates.io |
 | `hyper-util` | 0.1.17 | `MIT` | crates.io |
@@ -153,8 +153,7 @@ The inventory below records declared package licenses. The corresponding copyrig
 | `petgraph` | 0.8.3 | `MIT OR Apache-2.0` | crates.io |
 | `pin-project` | 1.1.13 | `Apache-2.0 OR MIT` | crates.io |
 | `pin-project-internal` | 1.1.13 | `Apache-2.0 OR MIT` | crates.io |
-| `pin-project-lite` | 0.2.17 | `Apache-2.0 OR MIT` | crates.io |
-| `pin-utils` | 0.1.0 | `MIT OR Apache-2.0` | crates.io |
+| `pin-project-lite` | 0.2.19 | `Apache-2.0 OR MIT` | crates.io |
 | `pkg-config` | 0.3.34 | `MIT OR Apache-2.0` | crates.io |
 | `portable-atomic` | 1.15.0 | `Apache-2.0 OR MIT` | crates.io |
 | `portable-atomic-util` | 0.2.8 | `Apache-2.0 OR MIT` | crates.io |
@@ -174,7 +173,7 @@ The inventory below records declared package licenses. The corresponding copyrig
 | `protoc-bin-vendored-macos-aarch_64` | 3.2.0 | `MIT` | crates.io |
 | `protoc-bin-vendored-macos-x86_64` | 3.2.0 | `MIT` | crates.io |
 | `protoc-bin-vendored-win32` | 3.2.0 | `MIT` | crates.io |
-| `pulldown-cmark` | 0.13.4 | `MIT` | crates.io |
+| `pulldown-cmark` | 0.13.6 | `MIT` | crates.io |
 | `pulldown-cmark-to-cmark` | 22.0.1 | `Apache-2.0` | crates.io |
 | `quinn` | 0.11.12 | `MIT OR Apache-2.0` | crates.io |
 | `quinn-proto` | 0.11.18 | `MIT OR Apache-2.0` | crates.io |
@@ -198,7 +197,7 @@ The inventory below records declared package licenses. The corresponding copyrig
 | `reqwest` | 0.12.24 | `MIT OR Apache-2.0` | crates.io |
 | `ring` | 0.17.14 | `Apache-2.0 AND ISC` | crates.io |
 | `rustc-hash` | 2.1.3 | `Apache-2.0 OR MIT` | crates.io |
-| `rustix` | 1.1.4 | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | crates.io |
+| `rustix` | 1.1.6 | `Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT` | crates.io |
 | `rustls` | 0.23.46 | `Apache-2.0 OR ISC OR MIT` | crates.io |
 | `rustls-pki-types` | 1.15.1 | `MIT OR Apache-2.0` | crates.io |
 | `rustls-webpki` | 0.103.16 | `ISC` | crates.io |
@@ -210,7 +209,7 @@ The inventory below records declared package licenses. The corresponding copyrig
 | `serde` | 1.0.228 | `MIT OR Apache-2.0` | crates.io |
 | `serde_core` | 1.0.228 | `MIT OR Apache-2.0` | crates.io |
 | `serde_derive` | 1.0.228 | `MIT OR Apache-2.0` | crates.io |
-| `serde_json` | 1.0.145 | `MIT OR Apache-2.0` | crates.io |
+| `serde_json` | 1.0.157 | `MIT OR Apache-2.0` | crates.io |
 | `serde_path_to_error` | 0.1.20 | `MIT OR Apache-2.0` | crates.io |
 | `serde_spanned` | 1.1.1 | `MIT OR Apache-2.0` | crates.io |
 | `serde_urlencoded` | 0.7.1 | `MIT/Apache-2.0` | crates.io |
@@ -238,8 +237,8 @@ The inventory below records declared package licenses. The corresponding copyrig
 | `thread_local` | 1.1.10 | `MIT OR Apache-2.0` | crates.io |
 | `tinyvec` | 1.13.3 | `Zlib OR Apache-2.0 OR MIT` | crates.io |
 | `tokenizers` | 0.23.2 | `Apache-2.0` | crates.io |
-| `tokio` | 1.48.0 | `MIT` | crates.io |
-| `tokio-macros` | 2.6.1 | `MIT` | crates.io |
+| `tokio` | 1.51.7 | `MIT` | crates.io |
+| `tokio-macros` | 2.7.2 | `MIT` | crates.io |
 | `tokio-rustls` | 0.26.5 | `MIT OR Apache-2.0` | crates.io |
 | `tokio-stream` | 0.1.17 | `MIT` | crates.io |
 | `tokio-util` | 0.7.19 | `MIT` | crates.io |
@@ -276,7 +275,7 @@ The inventory below records declared package licenses. The corresponding copyrig
 | `untrusted` | 0.9.0 | `ISC` | crates.io |
 | `ureq` | 3.4.2 | `MIT OR Apache-2.0` | crates.io |
 | `ureq-proto` | 0.6.3 | `MIT OR Apache-2.0` | crates.io |
-| `url` | 2.5.4 | `MIT OR Apache-2.0` | crates.io |
+| `url` | 2.5.9 | `MIT OR Apache-2.0` | crates.io |
 | `utf8_iter` | 1.0.4 | `Apache-2.0 OR MIT` | crates.io |
 | `utf8-zero` | 0.8.1 | `MIT OR Apache-2.0` | crates.io |
 | `utf8parse` | 0.2.2 | `Apache-2.0 OR MIT` | crates.io |
@@ -318,3 +317,4 @@ The inventory below records declared package licenses. The corresponding copyrig
 | `zerocopy-derive` | 0.8.57 | `BSD-2-Clause OR Apache-2.0 OR MIT` | crates.io |
 | `zeroize` | 1.9.0 | `Apache-2.0 OR MIT` | crates.io |
 | `zlib-rs` | 0.6.8 | `Zlib` | crates.io |
+| `zmij` | 1.0.23 | `MIT` | crates.io |
