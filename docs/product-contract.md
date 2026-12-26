@@ -108,7 +108,9 @@ The checked-in [`openapi-v1.json`](openapi-v1.json) document is the normative HT
 route names are frozen:
 
 - `POST /v1/embeddings` is the OpenAI-compatible adapter. `input` is one string or a non-empty
-  string array. `encoding_format` may be omitted or equal `float`; unknown fields are rejected.
+  string array. `encoding_format` may be omitted, `float`, or `base64` (standard padded base64 of
+  little-endian `float32` bytes, which the official OpenAI SDKs request by default). `user` is
+  accepted and ignored; other unknown fields are rejected.
 - `POST /v1/embed` is the typed native adapter. It exposes `task`, `truncation`, `dimensions`, and
   `normalize`, and returns the complete immutable resolved model identity plus exact token usage.
 - `GET /v1/models` lists aggregate model state. `POST /v1/admin/models/install`, `load`, `unload`,

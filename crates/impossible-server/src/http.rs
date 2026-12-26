@@ -17,6 +17,7 @@ use axum::{
     response::{Html, IntoResponse, Response},
     routing::{get, post},
 };
+use base64::{Engine as _, prelude::BASE64_STANDARD};
 use impossible_embedding_core::{
     CancellationToken, EmbedOptions, EmbeddingOutput, EmbeddingTask, ErrorCode,
     ModelVerificationStatus, PublicError, Retryability, Truncation,
@@ -262,16 +263,25 @@ enum OpenAiInput {
 struct OpenAiRequest {
     model: String,
     input: OpenAiInput,
-    #[serde(default, rename = "encoding_format")]
-    _encoding_format: Option<FloatEncoding>,
+    #[serde(default)]
+    encoding_format: EncodingFormat,
     #[serde(default)]
     dimensions: Option<u32>,
+    // Accepted for wire compatibility with OpenAI clients that send an end-user identifier.
+    // The value is never logged, stored, or used.
+    #[serde(default, rename = "user")]
+    _user: Option<String>,
 }
 
-#[derive(Deserialize)]
+// Vector encoding requested by an OpenAI-compatible client. The official OpenAI SDKs request
+// base64 by default and decode it themselves, so rejecting it would break those clients whenever
+// the caller does not set `encoding_format` explicitly.
+#[derive(Clone, Copy, Default, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum FloatEncoding {
+enum EncodingFormat {
+    #[default]
     Float,
+    Base64,
 }
 
 #[derive(Deserialize)]
@@ -340,7 +350,10 @@ async fn openai_embeddings(State(state): State<AppState>, request: Request) -> R
     )
     .await;
     match result {
-        Ok(output) => json_response(StatusCode::OK, &OpenAiResponse::from(output)),
+        Ok(output) => json_response(
+            StatusCode::OK,
+            &OpenAiResponse::new(output, request.encoding_format),
+        ),
         Err(error) => application_error(&error, ErrorFlavor::Compatibility),
     }
 }
@@ -786,7 +799,31 @@ struct OpenAiResponse {
 struct OpenAiEmbedding {
     object: &'static str,
     index: usize,
-    embedding: Vec<f32>,
+    embedding: OpenAiVector,
+}
+
+#[derive(Serialize)]
+#[serde(untagged)]
+enum OpenAiVector {
+    Float(Vec<f32>),
+    // Standard padded base64 of the vector's little-endian IEEE 754 float32 bytes, the layout
+    // OpenAI clients decode with `numpy.frombuffer(..., dtype="float32")`.
+    Base64(String),
+}
+
+impl OpenAiVector {
+    fn encode(vector: Vec<f32>, format: EncodingFormat) -> Self {
+        match format {
+            EncodingFormat::Float => Self::Float(vector),
+            EncodingFormat::Base64 => {
+                let bytes: Vec<u8> = vector
+                    .iter()
+                    .flat_map(|value| value.to_le_bytes())
+                    .collect();
+                Self::Base64(BASE64_STANDARD.encode(bytes))
+            }
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -795,8 +832,8 @@ struct OpenAiUsage {
     total_tokens: u64,
 }
 
-impl From<EmbeddingOutput> for OpenAiResponse {
-    fn from(output: EmbeddingOutput) -> Self {
+impl OpenAiResponse {
+    fn new(output: EmbeddingOutput, format: EncodingFormat) -> Self {
         let total = output.usage.total_tokens();
         Self {
             object: "list",
@@ -807,7 +844,7 @@ impl From<EmbeddingOutput> for OpenAiResponse {
                 .map(|(index, embedding)| OpenAiEmbedding {
                     object: "embedding",
                     index,
-                    embedding,
+                    embedding: OpenAiVector::encode(embedding, format),
                 })
                 .collect(),
             model: output.model.canonical_id,
@@ -990,7 +1027,7 @@ mod tests {
             .clone()
             .oneshot(json_request(
                 "/v1/embeddings",
-                r#"{"model":"bge-small-en","input":"hello","encoding_format":"base64"}"#,
+                r#"{"model":"bge-small-en","input":"hello","encoding_format":"int8"}"#,
             ))
             .await
             .expect("response");
@@ -1013,6 +1050,48 @@ mod tests {
         assert_eq!(native["error"]["code"], "invalid_request");
         assert_eq!(native["error"]["retryable"], false);
         assert!(native["error"].get("type").is_none());
+    }
+
+    #[test]
+    fn base64_vectors_are_little_endian_float32_bytes() {
+        let vector = vec![1.0_f32, -2.5, 0.0, f32::MIN_POSITIVE];
+        let encoded = match OpenAiVector::encode(vector.clone(), EncodingFormat::Base64) {
+            OpenAiVector::Base64(encoded) => encoded,
+            OpenAiVector::Float(_) => String::new(),
+        };
+        assert_eq!(encoded, "AACAPwAAIMAAAAAAAACAAA==");
+        let bytes = BASE64_STANDARD.decode(encoded).expect("standard base64");
+        let decoded: Vec<f32> = bytes
+            .chunks_exact(4)
+            .map(|chunk| f32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]))
+            .collect();
+        assert_eq!(decoded, vector);
+        assert!(matches!(
+            OpenAiVector::encode(vector, EncodingFormat::Float),
+            OpenAiVector::Float(_)
+        ));
+    }
+
+    #[tokio::test]
+    async fn openai_sdk_default_request_shape_is_accepted() {
+        // The official OpenAI SDKs send `encoding_format: "base64"` unless the caller chooses a
+        // format, and may send `user`. Both must pass request validation and reach the model
+        // lookup, which fails here only because no model is loaded.
+        let app = router(state("sdk-shape"));
+        for body in [
+            r#"{"model":"bge-small-en","input":["hello"],"encoding_format":"base64"}"#,
+            r#"{"model":"bge-small-en","input":"hello","encoding_format":"float","user":"u-1"}"#,
+        ] {
+            let response = app
+                .clone()
+                .oneshot(json_request("/v1/embeddings", body))
+                .await
+                .expect("response");
+            let status = response.status();
+            let error = body_json(response).await;
+            assert_ne!(status, StatusCode::BAD_REQUEST, "{body}");
+            assert_eq!(error["error"]["code"], "model_unavailable", "{body}");
+        }
     }
 
     #[tokio::test]

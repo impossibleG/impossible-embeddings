@@ -16,6 +16,7 @@ path = "src/main.rs"
 
 [dependencies]
 axum.workspace = true
+base64 = "=0.22.1"
 clap.workspace = true
 http.workspace = true
 http-body-util.workspace = true
