@@ -1008,10 +1008,18 @@ async fn actual_binary_is_consistent_across_every_transport() -> Result<()> {
         .await?;
     assert_eq!(oversized.status(), StatusCode::PAYLOAD_TOO_LARGE);
     let offline = admin_post(&client, &format!("{base}/v1/admin/models/install"))
-        .json(&json!({"model": "multilingual-e5-small"}))
+        .json(&json!({"model": "bge-small-en"}))
         .send()
         .await?;
     assert!(!offline.status().is_success());
+    // A catalogued model that could never load is refused before any download is attempted.
+    let unloadable = admin_post(&client, &format!("{base}/v1/admin/models/install"))
+        .json(&json!({"model": "nomic-embed-text"}))
+        .send()
+        .await?;
+    assert_eq!(unloadable.status(), StatusCode::SERVICE_UNAVAILABLE);
+    let unloadable: Value = unloadable.json().await?;
+    assert_eq!(unloadable["error"]["code"], "model_unavailable");
     eprintln!("phase: lifecycle-complete");
 
     let server_output = server.stop().await?;

@@ -424,6 +424,15 @@ impl ModelStore {
             trust_root: Arc::new(trust_root),
         })
     }
+    /// Whether this store's trust root would make the exact manifest loadable once its artifacts
+    /// pass integrity verification. Callers use it to refuse downloads that could never load.
+    ///
+    /// # Errors
+    /// Returns an error if the manifest's semantic fingerprint cannot be computed.
+    pub fn trusts_semantics(&self, manifest: &Manifest) -> Result<bool> {
+        self.trust_root.trusts(manifest)
+    }
+
     /// Returns cache layout details for integration with installers.
     #[must_use]
     pub const fn layout(&self) -> &CacheLayout {
