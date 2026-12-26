@@ -588,6 +588,7 @@ impl EmbeddingApplication {
     /// Returns a centralized application error for unknown names, shutdown, or installation.
     pub async fn install(&self, model: &str) -> Result<ModelInfo, ApplicationError> {
         let manifest = self.resolve_owned(model)?;
+        self.ensure_installable(&manifest)?;
         self.ensure_running()?;
         let _lifecycle = self.0.lifecycle.lock().await;
         self.ensure_running()?;
@@ -596,6 +597,26 @@ impl EmbeddingApplication {
             .install_model(&self.0.installer, &manifest)
             .await?;
         self.model_info(&manifest)
+    }
+
+    /// Refuse to download an identity that this process could never load: a catalog-only entry
+    /// without an ONNX contract, or one whose semantics the trust root does not certify. Without
+    /// this check an install would spend hundreds of megabytes of bandwidth and disk on artifacts
+    /// that `load` must then reject.
+    fn ensure_installable(&self, manifest: &Manifest) -> Result<(), ApplicationError> {
+        let trusted = self
+            .0
+            .store
+            .trusts_semantics(manifest)
+            .map_err(|_| infrastructure_error())?;
+        if trusted && matches!(manifest.runtime, RuntimeMetadata::Onnx { .. }) {
+            Ok(())
+        } else {
+            Err(ApplicationError::new(
+                ApplicationErrorKind::ModelUnavailable,
+                ErrorCode::ModelUnavailable,
+            ))
+        }
     }
 
     /// Load one already-installed, semantically verified ONNX identity.
@@ -1221,6 +1242,44 @@ mod tests {
         fn warm(&self) -> Result<(), EngineFailure> {
             Ok(())
         }
+    }
+
+    #[tokio::test]
+    async fn install_refuses_models_that_could_never_load() {
+        let mut config = config("refuse-unloadable-install");
+        // Offline makes any download attempt fail fast, so the distinct error kinds below show
+        // which check rejected each request without touching the network.
+        config.offline = true;
+        let cache = config.cache_directory.clone();
+        let app = EmbeddingApplication::new(&config).expect("application");
+        let unverified = manifests()
+            .into_iter()
+            .find(|manifest| !manifest.semantics_verified())
+            .expect("an unverified curated manifest");
+
+        let refused = app
+            .install(&unverified.canonical_id)
+            .await
+            .expect_err("unverified install must be refused");
+        assert_eq!(refused.kind(), ApplicationErrorKind::ModelUnavailable);
+        assert_eq!(refused.public_error().code, ErrorCode::ModelUnavailable);
+        assert!(
+            !cache.join("staging").exists()
+                || fs::read_dir(cache.join("staging"))
+                    .expect("staging listing")
+                    .next()
+                    .is_none(),
+            "a refused install must not stage artifacts"
+        );
+
+        let verified = app
+            .install("bge-small-en")
+            .await
+            .expect_err("offline install of a missing model fails");
+        assert_ne!(verified.kind(), ApplicationErrorKind::ModelUnavailable);
+        assert!(app.shutdown().await);
+        drop(app);
+        let _ = fs::remove_dir_all(cache);
     }
 
     #[test]

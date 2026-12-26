@@ -49,6 +49,9 @@ atomic promotion. Interrupted or corrupt staging data is repaired or quarantined
 operation. A loaded or leased model cannot be deleted. `offline = true` allows installed models but
 rejects operations that require a download.
 
+Install refuses, with `model_unavailable` and before any download, a catalogued model that this
+build could never load: one whose semantics are not verified, or one without an ONNX contract.
+
 Persist the complete resolved identity returned with embeddings when reproducibility matters. An
 alias is a selector, not proof of the model revision or semantics.
 
