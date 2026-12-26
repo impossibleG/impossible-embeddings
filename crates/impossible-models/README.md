@@ -60,7 +60,9 @@ records explicitly. The initial three catalog entries deliberately remain
 yet committed runtime golden-vector evidence. Server integrations must not advertise them as ready
 until that evidence exists. BGE Small English v1.5 is the first `Verified` entry; its independent
 PyTorch oracle, tokenizer IDs, vector digests, tolerances, and lifecycle results are recorded in
-`docs/model-qualification/bge-small-en-v1.5.json`. The E5 and Nomic entries remain unverified.
+`docs/model-qualification/bge-small-en-v1.5.json`. Multilingual E5 Small is the second `Verified`
+entry, pinned to the upstream revision that publishes a self-contained ONNX export; its evidence is
+`docs/model-qualification/multilingual-e5-small.json`. The Nomic entry remains unverified.
 
 ## Network policy
 

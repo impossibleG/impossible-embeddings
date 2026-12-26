@@ -45,6 +45,16 @@ cargo run --locked --release -- models install bge-small-en --server http://127.
 cargo run --locked --release -- models load bge-small-en --server http://127.0.0.1:8080
 ```
 
+Two curated models are qualified for local ONNX inference:
+
+| Alias | Model | Languages | Dimensions | Download |
+| --- | --- | --- | --- | --- |
+| `bge-small-en` | BAAI/bge-small-en-v1.5 | English | 384 | about 134 MB |
+| `multilingual-e5-small` | intfloat/multilingual-e5-small | about 100 languages | 384 | about 488 MB |
+
+Both apply their query and document prefixes for you through the native `task` field. Their
+qualification evidence is in [`docs/model-qualification`](docs/model-qualification).
+
 Installation is the only model operation that may use the network. It is always explicit, pins the
 revision and hashes from the curated manifest, and never executes repository code. Once installed,
 start with `--offline` to prohibit model network access.

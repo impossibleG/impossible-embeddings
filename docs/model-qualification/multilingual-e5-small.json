@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "model": "intfloat/multilingual-e5-small",
+  "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "qualified_on": "2026-12-26",
+  "license": {
+    "spdx": "MIT",
+    "source": "https://huggingface.co/intfloat/multilingual-e5-small/tree/614241f622f53c4eeff9890bdc4f31cfecc418b3"
+  },
+  "semantics": {
+    "tokenizer": "XLM-RoBERTa SentencePiece unigram (tokenizer.json), cased",
+    "maximum_tokens_including_special_tokens": 512,
+    "pooling": "attention-masked mean",
+    "normalize": "L2",
+    "dimensions": 384,
+    "query_prefix": "query: ",
+    "document_prefix": "passage: "
+  },
+  "artifacts": {
+    "config.json": {
+      "size": 655,
+      "sha256": "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959"
+    },
+    "model.onnx": {
+      "size": 470268510,
+      "sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665"
+    },
+    "model.safetensors": {
+      "size": 470641600,
+      "sha256": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+      "purpose": "independent PyTorch oracle only; not installed by the server"
+    },
+    "special_tokens_map.json": {
+      "size": 167,
+      "sha256": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7"
+    },
+    "tokenizer.json": {
+      "size": 17082730,
+      "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+    },
+    "tokenizer_config.json": {
+      "size": 443,
+      "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+    }
+  },
+  "oracle": {
+    "implementation": "transformers.AutoModel/BertModel attention-masked mean pooling and L2 normalization",
+    "torch": "2.8.0+cu128",
+    "device": "cpu",
+    "transformers": "4.56.1",
+    "remote_code": false,
+    "offline": true,
+    "full_generated_evidence_sha256": "5f77c82af7dbb487c3235b5c7ac4d08cdb800db40e33471634f157f4acd58363",
+    "vector_digest_encoding": "SHA-256 of 384 IEEE-754 float32 values in little-endian order"
+  },
+  "cases": [
+    {
+      "name": "document_public",
+      "task": "document",
+      "text": "The weather is lovely today.",
+      "token_ids": [0, 46692, 12, 581, 92949, 83, 113856, 18925, 5, 2],
+      "oracle_vector_sha256": "b4423edd957062c04d2491c48c996889e19ee0da40c0d16d6442d89444279fa4"
+    },
+    {
+      "name": "document_portuguese",
+      "task": "document",
+      "text": "O tempo está ótimo hoje.",
+      "token_ids": [0, 46692, 12, 180, 2167, 1570, 115841, 17967, 5, 2],
+      "oracle_vector_sha256": "389ca2bcaffa02400644fe937ca95579868143beb64932d4c96e0836f4d9fa1f"
+    },
+    {
+      "name": "document_polish",
+      "task": "document",
+      "text": "Dzisiaj jest piękna pogoda.",
+      "token_ids": [0, 46692, 12, 174992, 834, 203457, 32586, 11, 5, 2],
+      "oracle_vector_sha256": "abe526a85ad59dbedcf2c5188d9401b1b300c0704ae18fbc2f6af1fb9d314c59"
+    },
+    {
+      "name": "document_japanese",
+      "task": "document",
+      "text": "今日はとても良い天気です。",
+      "token_ids": [0, 46692, 12, 100752, 22217, 17146, 171391, 1453, 30, 2],
+      "oracle_vector_sha256": "1b16a61c6e6c066c32eaf473c4ecffbab23cc511b2c575afde933621c46c19c3"
+    },
+    {
+      "name": "document_unicode",
+      "task": "document",
+      "text": "Olá, 世界 — naïve café 🚀",
+      "token_ids": [0, 46692, 12, 91906, 4, 6, 3221, 292, 24, 9392, 272, 26216, 6, 247206, 2],
+      "oracle_vector_sha256": "4d4bd4efc3d7011605dba539a73fbfc0aaa26426b4f71787dfd1238de036af7c"
+    },
+    {
+      "name": "query_public",
+      "task": "query",
+      "text": "What is the capital of France?",
+      "token_ids": [0, 41, 1294, 12, 4865, 83, 70, 10323, 111, 9942, 32, 2],
+      "oracle_vector_sha256": "50c4d0b123099374fa86692be24946df07298a9122e3fe135402721a6f72a685"
+    },
+    {
+      "name": "query_spanish",
+      "task": "query",
+      "text": "¿Cuál es la capital de Francia?",
+      "token_ids": [0, 41, 1294, 12, 3936, 113761, 198, 21, 10323, 8, 46676, 32, 2],
+      "oracle_vector_sha256": "eec8a20d965afd56e449509eb85a183a58f8205912d3dec1c18506560f2cc7f3"
+    },
+    {
+      "name": "document_empty",
+      "task": "document",
+      "text": "",
+      "token_ids": [0, 46692, 12, 6, 2],
+      "oracle_vector_sha256": "eddad06f1b4d1c9541146c5ce61675485749a60cd500499cd4e459f212818b81"
+    }
+  ],
+  "limits": {
+    "exact_boundary": "passage: plus 508 repetitions of the single-token word world plus <s> and </s> equals 512 tokens",
+    "over_boundary": "509 repetitions equals 513 tokens and is rejected unless truncation is requested",
+    "truncation": "right truncation preserves <s> and </s> and matches the exact-boundary vector"
+  },
+  "comparison": {
+    "required_minimum_cosine": 0.99999,
+    "required_maximum_absolute_delta": 0.0001,
+    "observed_minimum_cosine": 0.999999702,
+    "observed_maximum_absolute_delta": 1.53e-07,
+    "batch_matches_single": true,
+    "query_and_document_modes_verified": true,
+    "prefixes_applied_exactly_once": true,
+    "unicode_verified": true,
+    "multilingual_verified": true
+  },
+  "lifecycle": {
+    "online_install": "pass",
+    "artifact_integrity": "pass",
+    "load_and_warm": "pass",
+    "embed": "pass",
+    "offline_process_restart": "pass"
+  },
+  "reproduce": {
+    "oracle_script": "scripts/qualify_e5_oracle.py",
+    "rust_test": "pinned_e5_install_verify_embed_and_offline_restart",
+    "weights_committed": false
+  }
+}
