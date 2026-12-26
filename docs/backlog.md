@@ -27,7 +27,8 @@
 
 ## Later, not promised by v0.1
 
-- [ ] Additional semantically qualified curated models
+- [x] Multilingual E5 Small qualified against an independent PyTorch oracle
+- [ ] Additional semantically qualified curated models, starting with Nomic Embed Text v1.5
 - [ ] Linux ARM64 and macOS native qualification
 - [ ] Optional GPU execution providers behind explicit feature and compatibility boundaries
 - [ ] Performance methodology without committing host-identifying benchmark data

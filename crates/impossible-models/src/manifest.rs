@@ -630,8 +630,56 @@ mod tests {
                 .filter(|manifest| manifest.semantics_verified())
                 .map(|manifest| manifest.canonical_id.as_str())
                 .collect::<Vec<_>>(),
-            ["BAAI/bge-small-en-v1.5"]
+            ["BAAI/bge-small-en-v1.5", "intfloat/multilingual-e5-small"]
         );
+        Ok(())
+    }
+
+    #[test]
+    fn verified_e5_evidence_matches_its_complete_runtime_manifest() -> Result<()> {
+        let manifests = curated_manifests()?;
+        let manifest = manifests
+            .iter()
+            .find(|manifest| manifest.canonical_id == "intfloat/multilingual-e5-small")
+            .ok_or_else(|| Error::Invalid("missing curated E5 manifest".into()))?;
+        let evidence: serde_json::Value = serde_json::from_slice(include_bytes!(
+            "../../../docs/model-qualification/multilingual-e5-small.json"
+        ))?;
+        assert_eq!(evidence["model"], manifest.canonical_id);
+        assert_eq!(evidence["revision"], manifest.revision);
+        assert_eq!(
+            evidence["semantics"]["dimensions"].as_u64(),
+            Some(u64::from(manifest.dimensions.native))
+        );
+        assert_eq!(
+            evidence["semantics"]["maximum_tokens_including_special_tokens"],
+            manifest.tokenizer.max_tokens
+        );
+        assert_eq!(
+            evidence["semantics"]["query_prefix"],
+            manifest.prefixes.query
+        );
+        assert_eq!(
+            evidence["semantics"]["document_prefix"],
+            manifest.prefixes.document
+        );
+        assert_eq!(manifest.pooling, Pooling::Mean);
+        let SemanticVerification::Verified {
+            evidence: reference,
+        } = &manifest.semantic_verification
+        else {
+            return Err(Error::Invalid("E5 evidence is not trusted".into()));
+        };
+        assert_eq!(
+            reference,
+            "docs/model-qualification/multilingual-e5-small.json"
+        );
+        for artifact in &manifest.artifacts {
+            let record = &evidence["artifacts"][&artifact.path];
+            assert_eq!(record["sha256"], artifact.sha256);
+            assert_eq!(record["size"].as_u64(), Some(artifact.size));
+        }
+        assert!(matches!(manifest.runtime, RuntimeMetadata::Onnx { .. }));
         Ok(())
     }
 

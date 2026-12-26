@@ -28,6 +28,9 @@ described can load. Remote repository code is never executed. A model catalog en
 semantic verification status; pinned artifacts without passing golden-vector evidence remain visibly
 unverified.
 
+Verified in this release: BGE Small English v1.5 and multilingual E5 Small. Nomic Embed Text v1.5
+is catalogued but unverified, so it cannot load.
+
 Do not assume two aliases, revisions, or configurations are interchangeable. Use the resolved model
 identity and semantic fingerprint returned by native HTTP and gRPC.
 
