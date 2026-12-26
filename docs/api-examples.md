@@ -18,6 +18,17 @@ Set an existing SDK's base URL to `http://127.0.0.1:8080/v1` and use any non-emp
 key only when that SDK requires one syntactically. The server ignores no credentials: if server
 authentication is enabled, the SDK key must be the configured public credential.
 
+The official OpenAI SDKs ask for `"encoding_format":"base64"` unless you choose a format, and decode
+the little-endian `float32` bytes themselves, so they work unchanged:
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8080/v1", api_key="unused-locally")
+vectors = client.embeddings.create(model="bge-small-en", input=["one", "two"])
+print(len(vectors.data[0].embedding))
+```
+
 ## Native HTTP
 
 ```shell

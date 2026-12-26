@@ -9,6 +9,7 @@
 use std::{fs, net::TcpListener, path::PathBuf, process::Stdio, time::Duration};
 
 use anyhow::{Context, Result, anyhow, ensure};
+use base64::{Engine as _, prelude::BASE64_STANDARD};
 use impossible_models::{
     Artifact, Dimensions, License, Manifest, ModelStatus, ModelStore, OnnxInputNames, Pooling,
     Prefixes, RuntimeMetadata, SemanticTrustRoot, SemanticVerification, TensorMetadata,
@@ -923,6 +924,36 @@ async fn actual_binary_is_consistent_across_every_transport() -> Result<()> {
         compatibility["data"][1]["embedding"],
         native["embeddings"][1]
     );
+
+    // The official OpenAI SDKs ask for base64 by default and decode little-endian float32.
+    let encoded = body_json(
+        public_post(&client, &format!("{base}/v1/embeddings"))
+            .json(&json!({
+                "model": MODEL_ID,
+                "input": ["hello", "world hello"],
+                "encoding_format": "base64",
+                "user": "e2e"
+            }))
+            .send()
+            .await?,
+    )
+    .await?;
+    for index in 0..2 {
+        let text = encoded["data"][index]["embedding"]
+            .as_str()
+            .context("base64 embedding string")?;
+        let bytes = BASE64_STANDARD.decode(text).context("standard base64")?;
+        ensure!(
+            bytes.len() % 4 == 0,
+            "base64 payload is not float32 aligned"
+        );
+        let decoded: Vec<Value> = bytes
+            .chunks_exact(4)
+            .map(|chunk| json!(f32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]])))
+            .collect();
+        assert_eq!(Value::Array(decoded), native["embeddings"][index]);
+    }
+    assert_eq!(encoded["usage"], compatibility["usage"]);
 
     let mut grpc_client = EmbeddingServiceClient::new(channel);
     let unauthenticated = match grpc_client.embed(grpc_request()).await {

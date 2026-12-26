@@ -52,8 +52,9 @@
         "properties": {
           "model": { "type": "string", "minLength": 1 },
           "input": { "oneOf": [ { "type": "string" }, { "type": "array", "minItems": 1, "items": { "type": "string" } } ] },
-          "encoding_format": { "type": "string", "enum": ["float"] },
-          "dimensions": { "type": "integer", "minimum": 1 }
+          "encoding_format": { "type": "string", "enum": ["float", "base64"], "default": "float", "description": "base64 returns each vector as standard padded base64 of its little-endian float32 bytes, the official OpenAI SDKs' default request." },
+          "dimensions": { "type": "integer", "minimum": 1 },
+          "user": { "type": "string", "description": "Accepted for OpenAI client compatibility; ignored and never logged." }
         }
       },
       "OpenAiEmbeddingResponse": {
@@ -64,7 +65,7 @@
           "usage": { "$ref": "#/components/schemas/OpenAiUsage" }
         }
       },
-      "OpenAiEmbedding": { "type": "object", "additionalProperties": false, "required": ["object", "index", "embedding"], "properties": { "object": { "const": "embedding" }, "index": { "type": "integer", "minimum": 0 }, "embedding": { "$ref": "#/components/schemas/DenseVector" } } },
+      "OpenAiEmbedding": { "type": "object", "additionalProperties": false, "required": ["object", "index", "embedding"], "properties": { "object": { "const": "embedding" }, "index": { "type": "integer", "minimum": 0 }, "embedding": { "oneOf": [ { "$ref": "#/components/schemas/DenseVector" }, { "type": "string", "contentEncoding": "base64" } ] } } },
       "OpenAiUsage": { "type": "object", "additionalProperties": false, "required": ["prompt_tokens", "total_tokens"], "properties": { "prompt_tokens": { "type": "integer", "minimum": 0 }, "total_tokens": { "type": "integer", "minimum": 0 } } },
       "NativeEmbeddingRequest": {
         "type": "object", "additionalProperties": false, "required": ["model", "input"],

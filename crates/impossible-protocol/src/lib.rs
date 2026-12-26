@@ -279,7 +279,7 @@ mod tests {
         assert_eq!(
             document["components"]["schemas"]["OpenAiEmbeddingRequest"]["properties"]["encoding_format"]
                 ["enum"],
-            serde_json::json!(["float"])
+            serde_json::json!(["float", "base64"])
         );
         Ok(())
     }
